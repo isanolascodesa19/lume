@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lume Studio, panel de gestion para centros de estetica." />
+    <title>Lume Studio | Gestion de estetica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20260930" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navegacion principal">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><i data-lucide="sparkles"></i></div>
+          <div>
+            <strong>Lume</strong>
+            <span>studio manager</span>
+          </div>
+        </div>
+
+        <div class="workspace-switcher">
+          <div class="avatar avatar-small">LM</div>
+          <div>
+            <span class="eyebrow">Espacio activo</span>
+            <strong>Lume · Centro</strong>
+          </div>
+          <i data-lucide="chevrons-up-down" aria-hidden="true"></i>
+        </div>
+
+        <nav class="main-nav">
+          <span class="nav-label">Menú</span>
+          <button class="nav-item is-active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Resumen</span></button>
+          <button class="nav-item" data-view="agenda"><i data-lucide="calendar-days"></i><span>Agenda</span><b class="nav-count">6</b></button>
+          <button class="nav-item" data-view="clientes"><i data-lucide="users-round"></i><span>Clientes</span></button>
+          <button class="nav-item" data-view="tratamientos"><i data-lucide="hand-heart"></i><span>Tratamientos</span></button>
+        </nav>
+
+        <div class="sidebar-note">
+          <div class="note-icon"><i data-lucide="lightbulb"></i></div>
+          <strong>Proximos huecos libres</strong>
+          <div id="next-slots-list" class="next-slots-list"></div>
+          <button class="text-button" data-action="new-appointment"><span id="next-slot-action">Reservar hueco</span> <i data-lucide="arrow-up-right"></i></button>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="nav-item" data-action="open-settings"><i data-lucide="settings-2"></i><span>Configuracion</span></button>
+          <div class="profile-row">
+            <div class="avatar">LM</div>
+            <div><strong>Laura Mendez</strong><span>Administradora</span></div>
+            <i data-lucide="more-horizontal" aria-hidden="true"></i>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><div class="brand-mark"><i data-lucide="sparkles"></i></div><strong>Lume</strong></div>
+          <div class="breadcrumb"><span>Menú</span><i data-lucide="chevron-right"></i><strong id="breadcrumb-current">Resumen</strong></div>
+          <div class="topbar-actions">
+            <button class="icon-button mobile-menu" aria-label="Abrir menu" aria-expanded="false" data-action="toggle-menu"><i data-lucide="menu"></i></button>
+            <div class="menu-dropdown" id="menu-dropdown" aria-hidden="true"><p class="eyebrow">Menú principal</p><button data-view="dashboard"><i data-lucide="layout-dashboard"></i>Resumen</button><button data-view="agenda"><i data-lucide="calendar-days"></i>Agenda</button><button data-view="clientes"><i data-lucide="users-round"></i>Clientes</button><button data-view="tratamientos"><i data-lucide="hand-heart"></i>Tratamientos</button><button data-action="open-settings"><i data-lucide="settings-2"></i>Configuración</button></div>
+            <button class="icon-button" aria-label="Buscar" data-action="focus-search"><i data-lucide="search"></i></button>
+            <div class="notification-wrap"><button class="icon-button notification-button" aria-label="Notificaciones" data-action="toggle-notifications"><i data-lucide="bell"></i><span></span></button><div class="notification-popover" id="notification-popover" aria-hidden="true"><div class="popover-header"><div><p class="eyebrow">Centro de actividad</p><strong>Notificaciones</strong></div><button class="more-button" data-action="mark-notifications" aria-label="Marcar como leidas"><i data-lucide="check-check"></i></button></div><div class="notification-item"><span class="notification-icon icon-coral"><i data-lucide="calendar-check-2"></i></span><div><strong>Andrea ha confirmado su cita</strong><span>Hace 12 minutos</span></div></div><div class="notification-item"><span class="notification-icon icon-yellow"><i data-lucide="package-check"></i></span><div><strong>Stock bajo: serum hidratante</strong><span>Revisar inventario</span></div></div><div class="notification-item"><span class="notification-icon icon-blue"><i data-lucide="star"></i></span><div><strong>Nueva valoracion de Marina</strong><span>5 estrellas · Hace 1 hora</span></div></div></div></div>
+            <button class="role-top-button" data-action="open-settings" aria-label="Cambiar rol" title="Cambiar rol"><i data-lucide="shield-check"></i><span>Cambiar rol</span></button>
+            <button class="button button-primary button-compact" data-action="new-appointment"><i data-lucide="plus"></i><span>Nueva cita</span></button>
+          </div>
+        </header>
+
+        <section class="page-view is-visible" id="dashboard-view" data-page="dashboard">
+          <div class="page-heading reveal-item">
+            <div>
+              <p class="eyebrow accent-label">Martes, 29 de septiembre de 2026</p>
+              <h1>Buenos dias, Laura <span>✦</span></h1>
+              <p class="heading-copy">Este es el pulso de tu estudio para hoy.</p>
+            </div>
+            <div class="heading-meta"><span class="live-dot"></span> Datos actualizados hace 2 min</div>
+          </div>
+
+          <div class="metric-grid reveal-item">
+            <article class="metric-card metric-highlight">
+              <div class="metric-top"><span>Facturacion del mes</span><i data-lucide="trending-up"></i></div>
+              <strong id="monthly-revenue">4.280,00 €</strong>
+              <div class="metric-bottom"><span class="positive">↑ 12,8%</span><span>vs. agosto</span></div>
+              <div class="revenue-bars" aria-label="Facturación por semanas"><div><span style="height: 42%"></span><small>S1</small></div><div><span style="height: 58%"></span><small>S2</small></div><div><span style="height: 48%"></span><small>S3</small></div><div><span style="height: 76%"></span><small>S4</small></div><div><span style="height: 94%"></span><small>S5</small></div></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Citas esta semana</span><i data-lucide="calendar-check-2"></i></div>
+              <strong id="weekly-appointments-count">34</strong>
+              <div class="metric-bottom"><span class="positive">↑ 4</span><span>vs. semana anterior</span></div>
+              <div class="metric-bar"><span style="width: 78%"></span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span>Nuevas clientas</span><i data-lucide="user-round-plus"></i></div>
+              <strong id="new-clients-count">12</strong>
+              <div class="metric-bottom"><span class="neutral">Objetivo: 15</span></div>
+              <div class="metric-bar warm"><span style="width: 80%"></span></div>
+            </article>
+          </div>
+
+          <div class="content-grid reveal-item">
+            <section class="panel schedule-panel">
+              <div class="panel-header"><div><p class="eyebrow">Agenda de hoy</p><h2>Tu jornada</h2></div><button class="link-button" data-view-target="agenda">Ver agenda <i data-lucide="arrow-up-right"></i></button></div>
+              <div class="date-strip" id="dashboard-date-strip"><button class="date-arrow" data-calendar-action="previous" aria-label="Dia anterior"><i data-lucide="chevron-left"></i></button><div class="date-chip"><span>AYER</span><strong>28</strong></div><div class="date-chip is-today"><span>HOY</span><strong>29</strong></div><div class="date-chip"><span>JUE</span><strong>30</strong></div><div class="date-chip"><span>VIE</span><strong>01</strong></div><button class="date-arrow" data-calendar-action="next" aria-label="Dia siguiente"><i data-lucide="chevron-right"></i></button></div>
+              <div class="timeline" id="timeline-list"></div>
+            </section>
+
+            <div class="right-column">
+              <section class="panel next-client-panel">
+                <div class="panel-header"><div><p class="eyebrow">Siguiente visita</p><h2>Tu proxima clienta</h2></div><button class="more-button" data-more-type="appointment" data-more-name="Andrea Ruiz" aria-label="Opciones de Andrea Ruiz"><i data-lucide="more-horizontal"></i></button></div>
+                <div class="client-focus"><div class="avatar avatar-large avatar-coral">AR</div><div><h3>Andrea Ruiz</h3><span>Tratamiento facial · 11:30</span></div><span class="status-pill status-confirmed">Confirmada</span></div>
+                <div class="client-detail"><div><i data-lucide="sparkles"></i><span>Higiene facial profunda</span></div><div><i data-lucide="clock-3"></i><span>60 minutos · Cabina 02</span></div></div>
+                <div class="panel-actions"><button class="button button-ghost" data-action="view-client">Ver ficha</button><button class="button button-dark" data-action="mark-arrived"><i data-lucide="check"></i> Ha llegado</button></div>
+              </section>
+
+              <section class="panel quick-panel"><div class="panel-header"><div><p class="eyebrow">Acceso rapido</p><h2>Acciones</h2></div></div><div class="quick-actions"><button data-action="new-client"><span class="quick-icon icon-blue"><i data-lucide="user-plus"></i></span><span>Añadir clienta</span><i data-lucide="arrow-up-right"></i></button><button data-action="new-appointment"><span class="quick-icon icon-coral"><i data-lucide="calendar-plus-2"></i></span><span>Agendar cita</span><i data-lucide="arrow-up-right"></i></button><button data-action="new-treatment"><span class="quick-icon icon-yellow"><i data-lucide="clipboard-plus"></i></span><span>Nuevo tratamiento</span><i data-lucide="arrow-up-right"></i></button></div></section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" id="agenda-view" data-page="agenda"><div class="page-heading compact-heading"><div><p class="eyebrow accent-label" id="agenda-date-eyebrow">Martes, 29 de septiembre</p><h1>Agenda <span>✦</span></h1><p class="heading-copy">Organiza tu dia con claridad.</p></div><button class="button button-primary" data-action="new-appointment"><i data-lucide="plus"></i>Nueva cita</button></div><section class="panel full-panel"><div class="panel-header"><div><p class="eyebrow">Todas las citas</p><h2 id="agenda-date-title">Martes 29</h2></div><div class="agenda-tools"><div class="date-navigation"><button class="date-arrow" data-calendar-action="previous" aria-label="Dia anterior"><i data-lucide="chevron-left"></i></button><button class="today-button" data-calendar-action="today">Hoy</button><button class="date-arrow" data-calendar-action="next" aria-label="Dia siguiente"><i data-lucide="chevron-right"></i></button></div><div class="filter-row"><button class="filter-button is-active" data-filter="all">Todas</button><button class="filter-button" data-filter="PENDING">Pendientes</button><button class="filter-button" data-filter="COMPLETED">Completadas</button></div></div></div><div class="agenda-list" id="agenda-list"></div></section></section>
+
+        <section class="page-view" id="clientes-view" data-page="clientes"><div class="page-heading compact-heading"><div><p class="eyebrow accent-label">Base de datos</p><h1>Clientes <span>✦</span></h1><p class="heading-copy">Conoce mejor a cada persona que confia en tu trabajo.</p></div><button class="button button-primary" data-action="new-client"><i data-lucide="plus"></i>Nueva clienta</button></div><section class="panel full-panel"><div class="panel-header"><div><p class="eyebrow">Directorio</p><h2 id="client-count">24 clientas</h2></div><label class="search-field"><i data-lucide="search"></i><input id="client-search" type="search" placeholder="Buscar por nombre..." /></label></div><div class="client-table-wrap"><table class="client-table"><thead><tr><th>Clienta</th><th>Ultima visita</th><th>Tratamiento favorito</th><th>Visitas</th><th>Estado</th><th></th></tr></thead><tbody id="client-table-body"></tbody></table></div></section></section>
+
+        <section class="page-view" id="tratamientos-view" data-page="tratamientos"><div class="page-heading compact-heading"><div><p class="eyebrow accent-label">Carta de servicios</p><h1>Tratamientos <span>✦</span></h1><p class="heading-copy">Tu menu de cuidado, ordenado y listo para vender.</p></div><button class="button button-primary" data-action="new-treatment"><i data-lucide="plus"></i>Nuevo tratamiento</button></div><div class="treatment-grid" id="treatment-grid"></div></section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" data-action="close-modal" aria-label="Cerrar"><i data-lucide="x"></i></button><p class="eyebrow accent-label">Lume workspace</p><h2 id="modal-title">Nueva cita</h2><p class="modal-intro" id="modal-intro">Completa los datos y deja tu agenda lista.</p><form id="appointment-form" class="entity-form"><label>Clienta<input name="client" required placeholder="Nombre y apellidos" /></label><div class="form-row"><label>Fecha<input name="date" type="date" required value="2026-09-29" /></label><label>Hora<input name="time" type="time" required value="17:30" /></label></div><label>Tratamiento<select name="treatment"><option>Higiene facial profunda</option><option>Masaje kobido</option><option>Diseño de cejas</option><option>Manicura semipermanente</option></select></label><label>Notas<textarea name="notes" rows="3" placeholder="Alergias, preferencias o detalles importantes..."></textarea></label><button class="button button-primary modal-submit" type="submit"><i data-lucide="calendar-check-2"></i>Guardar cita</button></form><form id="client-form" class="entity-form is-hidden"><label>Nombre completo<input name="name" required placeholder="Nombre y apellidos" /></label><div class="form-row"><label>Telefono<input name="phone" placeholder="600 000 000" /></label><label>Email<input name="email" type="email" placeholder="nombre@email.com" /></label></div><label>Tratamiento favorito<input name="favorite" placeholder="Ej. Higiene facial profunda" /></label><label>Notas<textarea name="notes" rows="3" placeholder="Alergias, preferencias o detalles importantes..."></textarea></label><button class="button button-primary modal-submit" type="submit"><i data-lucide="user-plus"></i>Guardar clienta</button></form><form id="treatment-form" class="entity-form is-hidden"><label>Nombre del tratamiento<input name="name" required placeholder="Ej. Ritual hidratacion" /></label><label>Descripcion<textarea name="description" rows="3" required placeholder="Describe la experiencia..."></textarea></label><div class="form-row"><label>Duracion (min)<input name="duration" type="number" min="1" required placeholder="60" /></label><label>Precio (€)<input name="price" type="number" min="0" step="0.01" required placeholder="48" /></label></div><button class="button button-primary modal-submit" type="submit"><i data-lucide="clipboard-plus"></i>Guardar tratamiento</button></form><form id="settings-form" class="entity-form is-hidden"><label>Nombre del estudio<input name="studio" value="Lume · Centro" required /></label><label>Duracion predeterminada<select name="duration"><option>30 minutos</option><option selected>60 minutos</option><option>90 minutos</option></select></label><label class="toggle-field"><input name="reminders" type="checkbox" checked /><span class="toggle-control"></span><span>Activar recordatorios de citas</span></label><button class="button button-primary modal-submit" type="submit"><i data-lucide="save"></i>Guardar ajustes</button></form></section></div>
+    <div class="toast" id="toast" role="status"><i data-lucide="check-circle-2"></i><span></span></div>
+    <script src="app.js"></script>
+  </body>
+</html>
