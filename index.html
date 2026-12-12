@@ -8,11 +8,39 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20260930" />
+    <link rel="stylesheet" href="styles.css?v=20261212" />
     <script src="https://unpkg.com/lucide@latest"></script>
   </head>
   <body>
-    <div class="app-shell">
+    <main class="login-screen" id="login-screen" aria-labelledby="login-title">
+      <section class="login-card">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><i data-lucide="sparkles"></i></div>
+          <div><strong>Lume</strong><span>studio manager</span></div>
+        </div>
+        <p class="eyebrow accent-label">Tu espacio de trabajo</p>
+        <h1 id="login-title">Bienvenida a Lume</h1>
+        <p class="login-copy">Selecciona tu rol para acceder al estudio.</p>
+        <form id="login-form" class="entity-form" aria-busy="true">
+          <fieldset class="login-roles">
+            <legend>¿Cómo quieres entrar?</legend>
+            <div class="role-choice-group">
+              <label class="role-choice"><input type="radio" name="role" value="ADMINISTRATOR" required /><span><i data-lucide="shield-check" aria-hidden="true"></i><strong>Administradora</strong><small>Gestiona todo el centro y consulta las agendas del equipo.</small></span></label>
+              <label class="role-choice"><input type="radio" name="role" value="WORKER" required /><span><i data-lucide="user-round" aria-hidden="true"></i><strong>Trabajadora</strong><small>Consulta tus citas y organiza tu propia agenda.</small></span></label>
+            </div>
+          </fieldset>
+          <label>Tu perfil<select name="worker" required disabled><option value="">Selecciona primero un rol</option></select></label>
+          <label id="login-password-field" hidden>Contraseña de administradora<input name="password" type="password" autocomplete="current-password" aria-describedby="login-password-hint" disabled /><small id="login-password-hint">Acceso de demostración: 123456.</small></label>
+          <p class="login-error" id="login-error" role="alert" hidden></p>
+          <button class="button button-primary login-submit" type="submit" disabled><i data-lucide="arrow-right"></i>Entrar al estudio</button>
+        </form>
+        <p class="login-connection" id="login-connection" role="status">Cargando los perfiles del equipo...</p>
+        <p class="login-demo-note">Selección de perfil de demostración, no autenticación de usuarios.</p>
+        <noscript><p class="login-error">Activa JavaScript para seleccionar tu rol y entrar al estudio.</p></noscript>
+      </section>
+    </main>
+
+    <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar" aria-label="Navegacion principal">
         <div class="brand-lockup">
           <div class="brand-mark" aria-hidden="true"><i data-lucide="sparkles"></i></div>
@@ -65,7 +93,7 @@
             <div class="menu-dropdown" id="menu-dropdown" aria-hidden="true"><p class="eyebrow">Menú principal</p><button data-view="dashboard"><i data-lucide="layout-dashboard"></i>Resumen</button><button data-view="agenda"><i data-lucide="calendar-days"></i>Agenda</button><button data-view="clientes"><i data-lucide="users-round"></i>Clientes</button><button data-view="tratamientos"><i data-lucide="hand-heart"></i>Tratamientos</button><button data-action="open-settings"><i data-lucide="settings-2"></i>Configuración</button></div>
             <button class="icon-button" aria-label="Buscar" data-action="focus-search"><i data-lucide="search"></i></button>
             <div class="notification-wrap"><button class="icon-button notification-button" aria-label="Notificaciones" data-action="toggle-notifications"><i data-lucide="bell"></i><span></span></button><div class="notification-popover" id="notification-popover" aria-hidden="true"><div class="popover-header"><div><p class="eyebrow">Centro de actividad</p><strong>Notificaciones</strong></div><button class="more-button" data-action="mark-notifications" aria-label="Marcar como leidas"><i data-lucide="check-check"></i></button></div><div class="notification-item"><span class="notification-icon icon-coral"><i data-lucide="calendar-check-2"></i></span><div><strong>Andrea ha confirmado su cita</strong><span>Hace 12 minutos</span></div></div><div class="notification-item"><span class="notification-icon icon-yellow"><i data-lucide="package-check"></i></span><div><strong>Stock bajo: serum hidratante</strong><span>Revisar inventario</span></div></div><div class="notification-item"><span class="notification-icon icon-blue"><i data-lucide="star"></i></span><div><strong>Nueva valoracion de Marina</strong><span>5 estrellas · Hace 1 hora</span></div></div></div></div>
-            <button class="role-top-button" data-action="open-settings" aria-label="Cambiar rol" title="Cambiar rol"><i data-lucide="shield-check"></i><span>Cambiar rol</span></button>
+            <button class="role-top-button" data-action="logout" aria-label="Cambiar rol" title="Cambiar rol"><i data-lucide="shield-check"></i><span>Cambiar rol</span></button>
             <button class="button button-primary button-compact" data-action="new-appointment"><i data-lucide="plus"></i><span>Nueva cita</span></button>
           </div>
         </header>

@@ -4,26 +4,41 @@ Dashboard responsive para la gestion diaria de un centro de estetica. Proyecto d
 
 ## Incluye
 
-- Resumen con facturacion, citas, nuevas clientas y valoracion media.
-- Calendario diario en el resumen con una columna por trabajadora y citas diferenciadas por color.
-- Agenda diaria con estados de cita.
-- Directorio de clientas con busqueda instantanea.
-- Una clienta pasa automaticamente a estado Habitual al superar 5 citas completadas.
-- Catalogo de tratamientos.
-- Modal para crear nuevas citas.
-- Calendario navegable por dias con filtros de citas.
-- Altas rapidas de clientas y tratamientos desde formularios.
-- Edicion de los datos de las clientas desde el menu de opciones del directorio.
-- Panel de notificaciones y ajustes del espacio de trabajo.
-- Navegacion responsive con menu movil.
-- Diseño accesible, responsive y sin dependencias de build.
-- Backend Spring Boot con API REST y persistencia H2.
-- Frontend conectado a la API cuando el backend esta disponible, con fallback local.
-- Trabajadoras con roles de administradora o trabajadora y agenda filtrable por persona.
-- Cambio de rol desde Configuracion > Equipo y permisos, con guardado local o en la API.
-- La sesion de una trabajadora solo muestra sus citas en el resumen y en la agenda; la administradora mantiene la vista completa.
-- La agenda calcula huecos por trabajadora entre las 09:30 y las 20:30, teniendo en cuenta la duracion de cada tratamiento.
-- Las administradoras ven el proximo hueco de cada trabajadora activa; una trabajadora solo ve su propio hueco.
+### Acceso y gestion del equipo
+
+- Pantalla inicial para seleccionar el rol y un perfil activo antes de entrar al panel. El acceso de administradora utiliza una contraseña de demostracion.
+- Vista completa del equipo para la administradora; cada trabajadora consulta unicamente sus propias citas en el resumen y la agenda.
+- Cambio de perfil desde el boton `Cambiar rol`, sin modificar los permisos guardados del equipo.
+- Gestion de roles desde `Configuracion > Equipo y permisos`, con guardado en la API o durante la sesion local.
+
+### Agenda y reservas
+
+- Calendario diario con una columna por trabajadora y citas diferenciadas por color, para visualizar la distribucion de la jornada.
+- Navegacion entre dias y acceso directo a la fecha actual mediante el boton `Hoy`.
+- Creacion de citas seleccionando clienta, tratamiento, trabajadora, fecha y hora, con notas adicionales.
+- Consulta del estado de cada cita y filtros para ver todas, pendientes o completadas. La administradora tambien puede filtrar por trabajadora.
+- Calculo de huecos libres entre las 09:30 y las 20:30 segun la duracion del tratamiento, con validacion para evitar solapamientos y reservas fuera del horario.
+- Consulta del proximo hueco disponible de cada trabajadora activa para la administradora, o del propio hueco para una trabajadora, con acceso rapido para reservar.
+
+### Directorio de clientas
+
+- Alta, edicion y eliminacion de clientas, con nombre, telefono, email, notas y tratamiento favorito.
+- Busqueda instantanea por nombre o tratamiento favorito para localizar una clienta en el directorio.
+- Consulta del numero de visitas y clasificacion automatica como `Habitual` al superar cinco citas completadas.
+
+### Catalogo de tratamientos
+
+- Consulta de los servicios del centro con su nombre, descripcion, duracion y precio.
+- Alta y eliminacion de tratamientos, disponibles para seleccionarlos al crear nuevas citas.
+
+### Resumen y uso diario
+
+- Indicadores de facturacion del mes, citas de la semana y nuevas clientas para consultar la actividad del estudio.
+- Panel de la siguiente clienta destacada, con los datos de su cita y acciones para ir al directorio o marcar su llegada.
+- Accesos rapidos para añadir clientas, agendar citas y crear tratamientos sin salir del resumen.
+- Panel de notificaciones y configuracion del nombre del espacio de trabajo.
+- Interfaz adaptable a movil y escritorio, con menu movil y mensajes de validacion de formularios en español.
+- Guardado de clientas, tratamientos y citas en la base de datos cuando el backend esta disponible; modo de demostracion con datos locales temporales cuando no lo esta.
 
 ## Como verlo
 
@@ -34,6 +49,10 @@ python -m http.server 5173
 ```
 
 Despues visita `http://localhost:5173`.
+
+Al abrir la pagina, selecciona `Administradora` o `Trabajadora`, elige tu perfil y pulsa `Entrar al estudio`. El acceso de administradora de la demo requiere la contraseña `123456`; las trabajadoras no necesitan contraseña y ven unicamente sus citas en el resumen y la agenda. Solo se muestran perfiles activos del rol seleccionado, cargados desde la API o desde los datos locales si el backend no esta disponible.
+
+El boton `Cambiar rol` vuelve a la pantalla de acceso sin modificar los roles guardados del equipo. Cada recarga de la pagina vuelve a pedir la seleccion de perfil. Este acceso es una seleccion de perfil de demostracion, no una autenticacion real ni un control de autorizacion del backend.
 
 ## Backend
 

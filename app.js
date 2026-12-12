@@ -46,11 +46,14 @@ let toastTimer;
 let activeModal = 'appointment';
 let activeClientEdit = null;
 let apiConnected = false;
+let currentWorkerId = null;
+let loginReady = false;
 let newClientsMetric = Number(sessionStorage.getItem('lume-new-clients-metric')) || 12;
 let monthlyRevenue = Number(sessionStorage.getItem('lume-monthly-revenue')) || 4280;
 let weeklyAppointmentsMetric = Number(sessionStorage.getItem('lume-weekly-appointments')) || 34;
 const revenueAppointmentKeys = new Set(JSON.parse(sessionStorage.getItem('lume-revenue-appointments') || '[]'));
 const validationMessages = {
+  login: { role: 'Selecciona un rol.', worker: 'Selecciona tu perfil.', password: 'Introduce la contraseña de administradora.' },
   appointment: { client: 'Selecciona una clienta.', date: 'Introduce una fecha con el formato DD/MM/AAAA.', time: 'Selecciona una hora.', treatment: 'Selecciona un tratamiento.', worker: 'Selecciona una trabajadora.' },
   client: { name: 'Escribe el nombre completo.', email: 'Introduce un correo electronico valido.' },
   treatment: { name: 'Escribe el nombre del tratamiento.', duration: 'Introduce una duracion valida en minutos.', price: 'Introduce un precio valido.' },
@@ -62,6 +65,10 @@ const navItems = document.querySelectorAll('[data-view]');
 const breadcrumbCurrent = document.querySelector('#breadcrumb-current');
 const modalBackdrop = document.querySelector('#modal-backdrop');
 const toast = document.querySelector('#toast');
+const loginScreen = document.querySelector('#login-screen');
+const loginForm = document.querySelector('#login-form');
+const loginError = document.querySelector('#login-error');
+const appShell = document.querySelector('#app-shell');
 
 function getValidationMessage(field) {
   const formName = field.form?.id.replace('-form', '');
@@ -183,6 +190,12 @@ async function loadApiData() {
     apiConnected = false;
     showToast('Backend no disponible. Usando datos locales.');
   }
+  loginReady = true;
+  loginForm.setAttribute('aria-busy', 'false');
+  document.querySelector('#login-connection').textContent = apiConnected
+    ? 'Perfiles cargados desde la base de datos.'
+    : 'Backend no disponible. Acceso con perfiles locales de demostracion.';
+  renderLoginWorkers();
 }
 
 function dateKey(date) {
@@ -233,8 +246,43 @@ function getAppointmentsForDate(date = selectedDate) {
 }
 
 function getCurrentWorker() {
-  const currentUserName = document.querySelector('.profile-row strong')?.textContent.trim();
-  return workers.find((worker) => worker.name === currentUserName) || null;
+  return workers.find((worker) => worker.id === currentWorkerId) || null;
+}
+
+function renderLoginWorkers() {
+  const role = loginForm.querySelector('[name="role"]:checked')?.value;
+  const workerSelect = loginForm.elements.worker;
+  const selectedWorkerId = workerSelect.value;
+  const availableWorkers = loginReady ? workers.filter((worker) => worker.active !== false && worker.role === role) : [];
+  workerSelect.replaceChildren(new Option(!role ? 'Selecciona primero un rol' : availableWorkers.length ? 'Selecciona tu perfil' : 'No hay perfiles activos para este rol', ''));
+  availableWorkers.forEach((worker) => workerSelect.add(new Option(worker.name, worker.id)));
+  if (availableWorkers.some((worker) => String(worker.id) === selectedWorkerId)) workerSelect.value = selectedWorkerId;
+  workerSelect.disabled = !availableWorkers.length;
+  loginForm.querySelector('[type="submit"]').disabled = !availableWorkers.length;
+  const isAdministrator = role === 'ADMINISTRATOR';
+  document.querySelector('#login-password-field').hidden = !isAdministrator;
+  loginForm.elements.password.disabled = !isAdministrator;
+  loginForm.elements.password.required = isAdministrator;
+  loginForm.elements.password.value = '';
+  loginForm.elements.password.setCustomValidity('');
+  loginError.textContent = loginReady && role && !availableWorkers.length ? 'No hay perfiles activos con este rol. Selecciona otro rol.' : '';
+  loginError.hidden = !loginError.textContent;
+}
+
+function showLogin() {
+  closeModal();
+  closeTopMenu();
+  closeContextMenu();
+  const notifications = document.querySelector('#notification-popover');
+  notifications.classList.remove('is-open');
+  notifications.setAttribute('aria-hidden', 'true');
+  currentWorkerId = null;
+  appShell.hidden = true;
+  loginScreen.hidden = false;
+  loginForm.reset();
+  renderLoginWorkers();
+  window.scrollTo({ top: 0 });
+  loginForm.querySelector('[name="role"]').focus();
 }
 
 function getScopedWorkerId() {
@@ -715,7 +763,7 @@ function openModal(mode = 'appointment') {
   document.querySelector('.modal .eyebrow').textContent = 'Lume studio';
   document.querySelector('#modal-title').textContent = titles[mode];
   document.querySelector('#modal-intro').textContent = intros[mode];
-  document.querySelectorAll('.entity-form').forEach((form) => form.classList.toggle('is-hidden', form.id !== `${mode === 'client' ? 'client' : mode === 'treatment' ? 'treatment' : mode === 'settings' ? 'settings' : 'appointment'}-form`));
+  modalBackdrop.querySelectorAll('.entity-form').forEach((form) => form.classList.toggle('is-hidden', form.id !== `${mode === 'client' ? 'client' : mode === 'treatment' ? 'treatment' : mode === 'settings' ? 'settings' : 'appointment'}-form`));
   if (mode === 'client') {
     const clientForm = document.querySelector('#client-form');
     clientForm.reset();
@@ -953,6 +1001,7 @@ document.addEventListener('click', (event) => {
   if (action === 'new-client') openModal('client');
   if (action === 'new-treatment') openModal('treatment');
   if (action === 'open-settings') openModal('settings');
+  if (action === 'logout') showLogin();
   if (action === 'toggle-notifications') toggleNotifications();
   if (action === 'mark-notifications') markNotificationsRead();
   if (action === 'toggle-menu') toggleTopMenu();
@@ -974,6 +1023,46 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+loginForm.querySelectorAll('[name="role"]').forEach((input) => input.addEventListener('change', renderLoginWorkers));
+loginForm.addEventListener('input', () => {
+  loginError.hidden = true;
+  loginError.textContent = '';
+});
+loginForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const formData = new FormData(loginForm);
+  const worker = workers.find((item) => String(item.id) === formData.get('worker') && item.active !== false && item.role === formData.get('role'));
+  if (!loginReady || !worker) {
+    loginError.textContent = 'Selecciona un perfil activo para entrar al estudio.';
+    loginError.hidden = false;
+    return;
+  }
+  if (worker.role === 'ADMINISTRATOR' && formData.get('password') !== '123456') {
+    loginError.textContent = 'La contraseña de administradora no es correcta.';
+    loginError.hidden = false;
+    loginForm.elements.password.focus();
+    return;
+  }
+  currentWorkerId = worker.id;
+  document.querySelector('.profile-row strong').textContent = worker.name;
+  document.querySelector('.profile-row span').textContent = roleLabels[worker.role];
+  document.querySelector('.profile-row .avatar').textContent = worker.name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+  const heading = document.querySelector('#dashboard-view .page-heading h1');
+  heading.firstChild.textContent = `Buenos dias, ${worker.name.split(' ')[0]} `;
+  selectedDate = new Date(referenceDate);
+  agendaFilter = 'all';
+  agendaWorkerFilter = 'all';
+  agendaScopeWorkerId = null;
+  document.querySelectorAll('.filter-button').forEach((button) => button.classList.toggle('is-active', button.dataset.filter === 'all'));
+  renderWorkerFilter();
+  renderAllCalendarViews();
+  loginForm.elements.password.value = '';
+  loginScreen.hidden = true;
+  appShell.hidden = false;
+  showView('dashboard');
+  heading.setAttribute('tabindex', '-1');
+  heading.focus();
+});
 document.querySelector('#client-search').addEventListener('input', (event) => renderClients(event.target.value));
 document.querySelector('#appointment-form').addEventListener('submit', async (event) => {
   event.preventDefault();
