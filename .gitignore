@@ -1,0 +1,10 @@
+# Java and Maven build output
+/backend/target/
+/backend/data/
+*.class
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
